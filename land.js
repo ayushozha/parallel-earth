@@ -1,8 +1,11 @@
 const $=id=>document.getElementById(id),canvas=$('world'),c=canvas.getContext('2d');
 const W=2000,H=1200,quiet=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let scale=1,camX=0,camY=0,land,props=[];
+const mapBase=document.createElement('canvas');
+mapBase.width=320;mapBase.height=204;
 function fit(){
-  const d=Math.min(2,devicePixelRatio);
+  // Bound the world buffer on high-DPI screens. HUD and input stay in CSS pixels.
+  const d=Math.min(2,devicePixelRatio,Math.sqrt(1920*1080/(innerWidth*innerHeight)));
   canvas.width=Math.round(innerWidth*d);canvas.height=Math.round(innerHeight*d);
   scale=Math.max(innerWidth/1650,innerHeight/1020,Math.min(innerWidth/1030,innerHeight/610),.86);
 }
@@ -34,8 +37,9 @@ function palm(g,seed){
   g.restore();
 }
 function buildLand(){
-  land=document.createElement('canvas');land.width=W*2;land.height=H*2;
-  const g=land.getContext('2d');g.scale(2,2);
+  const density=Math.min(2,Math.ceil(scale*canvas.width/innerWidth));
+  land??=document.createElement('canvas');land.width=W*density;land.height=H*density;
+  const g=land.getContext('2d',{alpha:false});g.scale(density,density);
   let seed=513+realm;
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const space=realm===2,jungle=realm===0;
@@ -103,16 +107,32 @@ function buildLand(){
   }else{
     [245,880,1510,1900].forEach(x=>props.push({x,y:480,kind:'city',size:1.18}));
   }
+  const map=mapBase.getContext('2d');
+  map.drawImage(land,0,0,mapBase.width,mapBase.height);
+  map.fillStyle='#06142278';map.fillRect(0,0,mapBase.width,mapBase.height);
+}
+// Cache only static art, keeping depth ordering and player occlusion dynamic.
+function scenery(p){
+  const tile=document.createElement('canvas');
+  const density=Math.min(2,Math.ceil(scale*p.size*canvas.width/innerWidth));
+  tile.width=144*density;tile.height=180*density;
+  const g=tile.getContext('2d');
+  g.scale(density,density);g.translate(72,140);
+  if(p.kind==='palm')palm(g,p.seed);
+  else terrainArt(g,p.kind==='rock'?'ore':p.kind,p.seed);
+  return tile;
 }
 function prop(p,t){
   c.save();c.translate(p.x,p.y);c.scale(p.size,p.size);
   if(p.y>hero.y&&Math.abs(p.x-hero.x)<62&&p.y-hero.y<110)c.globalAlpha=.32;
   if(p.kind==='gentle'){c.translate(34*Math.sin(t*.4),0);dinosaur(c,p.kind,t,true,Math.cos(t*.4)>0?1:-1,0)}
-  else if(p.kind==='palm')palm(c,p.seed);
-  else if(p.kind==='rock'){c.globalAlpha=.6;terrainArt(c,'ore',p.seed)}
-  else if(realm===2)spaceArt(c,p.kind,t,false,1,0);
+  else if(realm===2&&p.kind!=='rock')spaceArt(c,p.kind,t,false,1,0);
   else if(['city','farm'].includes(p.kind))buildingArt(c,p.kind,1,p.seed,t);
-  else terrainArt(c,p.kind,p.seed);
+  else{
+    if(p.kind==='rock')c.globalAlpha*=.6;
+    p.tile??=scenery(p);
+    c.drawImage(p.tile,-72,-140,144,180);
+  }
   c.restore();
 }
 function gate(x,y,t,color){
@@ -129,16 +149,16 @@ function label(x,y,text,color='#ffe59e'){
   c.beginPath();c.roundRect(-w/2,-13,w,27,8);c.fill();c.stroke();c.fillStyle=color;c.fillText(text,0,5);c.restore();
 }
 function draw(t){
-  const d=canvas.width/innerWidth;
-  c.setTransform(d,0,0,d,0,0);c.fillStyle='#101428';c.fillRect(0,0,innerWidth,innerHeight);
+  const right=camX+innerWidth/scale,bottom=camY+innerHeight/scale;
+  c.setTransform(canvas.width/innerWidth,0,0,canvas.height/innerHeight,0,0);
   c.translate(-camX*scale,-camY*scale);c.scale(scale,scale);c.drawImage(land,0,0,W,H);
   if(realm===2){c.save();c.translate((t*74+520)%2320-150,294+Math.sin(t*.6)*27);spaceArt(c,'ship',t,false,1,0);c.restore()}
   if(realm===0)for(let i=0;i<28;i++){
     const x=222+(i*137+t*17)%340;line(c,[[x,405+Math.sin(i*53)*21],[x+9,405+Math.sin(i*53)*21]],'#ccffeb94',1.6);
   }
-  gate(1775,600,t,'#8bf6ff');
+  if(right>1679)gate(1775,600,t,'#8bf6ff');
   for(const obj of [...props,hero,...npcs,...enemies].sort((a,b)=>a.y-b.y)){
-    if(obj.x<camX-160||obj.x>camX+innerWidth/scale+160||obj.y<camY-20||obj.y>camY+innerHeight/scale+230)continue;
+    if(obj.x<camX-160||obj.x>right+160||obj.y<camY-50||obj.y>bottom+230)continue;
     if(obj.size)prop(obj,t);else character(obj,t);
   }
   if(realm!==2){
@@ -150,6 +170,7 @@ function draw(t){
   }
   for(let j=0;j<190;j++){
     const x=(j*349+Math.sin(j+t)*14)%W,y=(j*107+Math.cos(j+t*.7)*14)%H;
+    if(x<camX-2||x>right+2||y<camY-2||y>bottom+2)continue;
     c.globalAlpha=.45+.4*Math.cos(t*2+j);oval(c,x,y,1.7,1.7,realm===2?'#69f5ff':'#fff39d');
   }
   c.globalAlpha=1;

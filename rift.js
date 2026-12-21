@@ -218,7 +218,9 @@ function tick(dt){
   for(const p of particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt}
   particles=particles.filter(p=>p.life>0);
   camera(Math.min(1,dt*7));
-  $('near').textContent=dist(hero,goal())<125&&![1,3].includes(stage)?'E  ·  '+(goal().name?'Talk to '+goal().name:'Enter gate'):'';
+  const near=$('near'),g=goal();
+  const hint=dist(hero,g)<125&&![1,3].includes(stage)?'E  ·  '+(g.name?'Talk to '+g.name:'Enter gate'):'';
+  if(near.textContent!==hint)near.textContent=hint;
   for(const [b,v] of [['pulse',hero.magic],['dash',hero.roll],['slash',hero.cool]])$(b).classList.toggle('cool',v>0);
 }
 function character(a,t){
@@ -251,8 +253,8 @@ function effects(){
   }
 }
 function radar(){
-  const g=$('radar').getContext('2d');g.clearRect(0,0,320,204);
-  g.save();g.scale(.16,.17);g.drawImage(land,0,0,W,H);g.fillStyle='#06142278';g.fillRect(0,0,W,H);
+  const g=$('radar').getContext('2d');g.drawImage(mapBase,0,0);
+  g.save();g.scale(.16,.17);
   for(const a of [...enemies,...npcs,gatePos,hero]){
     oval(g,a.x,a.y,47,47,'#081d2a');oval(g,a.x,a.y,33,33,a===hero?'#fff':a===goal()?'#ffe780':a.kind==='enemy'||a.kind==='boss'?'#ff8064':'#7cffeb');
   }
