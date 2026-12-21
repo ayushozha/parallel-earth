@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Parallel Earth — An atlas of alternate histories</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="20" cy="20" r="16"/><ellipse cx="20" cy="20" rx="9" ry="16" transform="rotate(35 20 20)"/><path d="M3 13Q18 31 37 25M6 9Q22 25 36 21"/></svg>Parallel Earth</div>
+<div class="actions"><a href="./" class="return">← Play RPG</a><button id="worlds">Endings 0 / 8</button><button id="sound">Sound off</button><button id="about">Field notes</button><button id="share">Copy link ↗</button></div>
+</header>
+<main>
+<section class="map" aria-label="Interactive Earth">
+<canvas id="planet"></canvas><canvas id="pins" aria-label="Drag to rotate the globe. Choose a year below to fly to a dispatch."></canvas>
+<div class="legend"><span class="dot"></span><span id="place"></span><span id="coords"></span></div>
+<button id="center" aria-label="Recenter globe" title="Recenter globe">◎</button>
+</section>
+<article>
+<button id="scenario" aria-haspopup="dialog"><span id="title"></span><span>⌄</span></button>
+<div class="cinema"><canvas id="shot" aria-label="Animated scene from the selected timeline"></canvas><button id="watch">▶ Play</button></div><div class="kicker"><span id="year"></span><span id="city"></span><span class="tag">Fiction</span></div>
+<div id="dispatch" aria-live="polite"><h1 id="headline"></h1><p id="story"></p></div>
+<aside><div class="eyebrow" id="fork"></div><div id="choices"></div></aside>
+<div class="controls"><button id="prev" aria-label="Previous dispatch">←</button><button id="next"></button><button id="compare">Compare paths</button></div>
+</article>
+</main>
+<footer><div class="eyebrow">Timeline <span id="progress"></span></div><nav id="years" aria-label="Timeline"></nav></footer>
+<dialog><form method="dialog"><button aria-label="Close" id="close">×</button></form><div id="panel"></div></dialog>
+<script src="stories.js"></script><script src="worlds.js"></script><script src="globe.js"></script><script src="scene.js"></script><script src="game.js"></script><script src="app.js"></script>
+</body></html>

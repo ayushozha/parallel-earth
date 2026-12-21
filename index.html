@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Parallel Earth · Riftwalker</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="rift.css">
+</head>
+<body>
+<canvas id="world" aria-label="Real time action RPG. Move with WASD, attack with Space, dash with Shift, interact with E."></canvas>
+<header>
+<div class="vitals"><div class="seal">✧</div><div><b>Riftwalker</b> <small id="level"></small><div class="bar"><div id="health"></div></div><div class="bar xp"><div id="xp"></div></div></div></div>
+<button id="realms"><small>Parallel Earth</small><span id="era"></span> ﹀</button>
+<div class="tools"><button id="audio" aria-label="Sound off">♪</button><button id="help" aria-label="Controls">?</button><a href="atlas.html" id="atlas">Atlas ↗</a></div>
+</header>
+<div class="quest"><small id="questLabel">World quest</small><strong id="objective"></strong><span id="detail"></span></div>
+<canvas id="radar" width="320" height="204" aria-label="Mini map"></canvas>
+<div id="alert" role="status"></div>
+<div id="intro"><small id="age"></small><div id="realmName"></div></div>
+<div id="stick"><i></i></div>
+<div id="near"></div>
+<footer>
+<div class="move"><kbd>WASD</kbd> Move</div>
+<button id="slash"><i>⚔</i><span>Strike</span><kbd>Space</kbd></button>
+<button id="pulse"><i>✹</i><span>Rift blast</span><kbd>Q</kbd></button>
+<button id="dash"><i>➤</i><span>Dash</span><kbd>Shift</kbd></button>
+<button id="talk"><i>✦</i><span>Interact</span><kbd>E</kbd></button>
+</footer>
+<dialog><button id="close" aria-label="Close">×</button><section id="panel"></section></dialog>
+<script src="terrain.js"></script><script src="buildings.js"></script><script src="hero.js"></script>
+<script src="dino.js"></script><script src="space.js"></script>
+<script src="scripts.js"></script><script src="cinema.js"></script><script src="movie.js"></script><button id="skip" hidden>Skip  ›</button><script src="land.js"></script><script src="rift.js"></script>
+</body></html>

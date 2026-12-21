@@ -1,0 +1,57 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:15px "Segoe UI",sans-serif;color:#fff6dc;--gold:#ffdc8a;--edge:#ffd98280;--ink:#071525ee}
+body{margin:0;overflow:hidden;background:#03070f;user-select:none;touch-action:none}
+#world{position:fixed;inset:0;width:100%;height:100%}
+body:not(.film):before{content:"";position:fixed;inset:0;box-shadow:inset 0 0 130px #021729ac;pointer-events:none;z-index:1}
+header,footer,.vitals,.tools,#stick,button:not([hidden]),a{display:flex;align-items:center;gap:9px}
+header,footer,.quest,#radar,#alert,#intro,#stick,#near,#skip{position:fixed;z-index:2}
+header{top:22px;left:2vw;right:2vw;justify-content:space-between;pointer-events:none}
+header>*,footer>*{pointer-events:auto}
+button,a,.vitals,.quest,#radar,#near:not(:empty),#alert{color:inherit;background:var(--ink);border:1px solid var(--edge);border-radius:12px;padding:11px 16px;box-shadow:0 6px 25px #06102250;backdrop-filter:blur(8px)}
+button,a{cursor:pointer;justify-content:center;font:600 15px "Segoe UI",sans-serif;text-decoration:none;transition:.15s;touch-action:none}
+button:hover,a:hover,.on{border-color:var(--gold);background:#1b374a;color:var(--gold)}
+button:active{transform:scale(.94)}.cool{opacity:.52}
+.vitals{padding:9px 18px 10px 9px;gap:13px}
+.seal{border:1px solid var(--gold);border-radius:50%;font:32px Georgia;width:48px;height:48px;text-align:center;line-height:44px;color:var(--gold);background:radial-gradient(#266b84,#13263a)}
+.vitals b{font:19px Georgia;margin-right:12px}
+.bar{height:8px;border-radius:8px;background:#102d3d;width:166px;margin-top:6px;overflow:hidden}
+.bar div{height:100%;background:linear-gradient(90deg,#c9483a,#ff946f);transition:width .2s}
+.xp{height:4px;margin-top:4px}.xp div{background:#78f6ff}
+small,kbd{color:var(--gold);font:bold 11px Consolas,monospace;letter-spacing:.1em;text-transform:uppercase}
+#realms{position:absolute;left:50%;transform:translateX(-50%);font-size:0;display:grid;gap:3px;min-width:250px;text-align:center;padding:10px 24px}
+#era{font:22px Georgia}#era:after{content:'  ⌄';font-size:15px;color:var(--gold)}
+.tools button{width:43px}
+.quest{left:2vw;top:105px;display:grid;gap:5px;background:linear-gradient(110deg,#091626f7,#091626b0);border:0;border-left:3px solid var(--gold);border-radius:0 12px 12px 0}
+.quest strong{font:22px Georgia}.quest span{color:#cee1eb;font-size:13px}
+#radar{right:2vw;top:100px;width:170px;padding:4px}
+footer{bottom:24px;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none}
+footer button{padding:9px 13px;display:grid!important;grid-template-columns:auto auto;gap:1px 10px}
+footer i{grid-row:span 2;color:var(--gold);font:27px Georgia}
+footer kbd{font-size:10px;text-align:left;color:#b5cbdc}
+.move{background:#0a182adb;border-radius:10px;padding:14px}
+#alert,#intro,#near{left:50%;transform:translateX(-50%);pointer-events:none;text-align:center}
+#alert{bottom:142px;opacity:0;transition:opacity .2s}#alert.show{opacity:1}
+#near{bottom:94px;color:var(--gold);white-space:nowrap}
+#intro{opacity:0;top:24%;text-shadow:0 2px 10px #000,0 0 40px #000;width:90%;font:clamp(28px,4vw,60px) Georgia}
+#stick{display:none;touch-action:none}
+dialog{color:inherit;border:1px solid var(--edge);background:linear-gradient(145deg,#102d40,#060f1c);border-radius:18px;width:min(490px,94vw);max-height:90svh;padding:30px;touch-action:pan-y}
+dialog::backdrop{background:#0308139c;backdrop-filter:blur(6px)}
+h2{font:35px Georgia;letter-spacing:-.04em;margin:12px 0}
+p{line-height:1.55;font-size:17px;color:#cfdfef}section button{width:100%;margin-top:11px;color:var(--gold);min-height:45px}
+#close{float:right;font-size:22px;padding:3px 12px}
+#skip{bottom:4%;right:3vw}.film header,.film footer,.film .quest,.film #radar,.film #alert,.film #stick,.film #near{display:none}
+@media(max-width:780px),(pointer:coarse){
+  header{top:9px;align-items:start}.vitals{padding:8px}.vitals b{font-size:15px;margin-right:4px}.seal,.move{display:none}
+  .bar{width:122px}.tools{gap:4px}.tools a,.tools button{padding:8px;font-size:13px;width:auto}
+  #realms{top:58px;left:0;transform:none;min-width:0;padding:6px 10px}
+  #era{font-size:15px}#realms small{display:none}
+  #radar{width:104px;top:58px}.quest{top:110px;padding:7px 10px;max-width:226px}.quest strong{font-size:16px}.quest span{font-size:11px}
+  small{font-size:9px}
+  #stick{left:18px;bottom:30px;display:grid;place-items:center;border-radius:50%;width:96px;height:96px;background:#06182b80;border:2px solid #fffc}
+  #stick i{width:41px;height:41px;border-radius:50%;background:#fff9}
+  footer{right:13px;left:auto;transform:none;display:grid;grid-template-columns:1fr 1fr;gap:5px;bottom:19px}
+  footer button{font-size:11px;padding:6px;gap:4px;min-width:74px}footer i{font-size:21px}footer kbd{display:none}
+  #near{bottom:145px;font-size:13px}#alert{bottom:190px;width:max-content;max-width:90%}
+  #intro{top:29%}#skip{bottom:10px}
+}
+@media(max-height:515px){.quest{top:102px}#intro{top:15%}footer{bottom:8px}#near{bottom:58px}}
