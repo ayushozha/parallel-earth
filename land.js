@@ -1,11 +1,14 @@
-const $=id=>document.getElementById(id),canvas=$('world'),c=canvas.getContext('2d');
+const $=id=>document.getElementById(id),canvas=$('world'),c=canvas.getContext('2d',{alpha:false});
+const touchScreen=matchMedia('(pointer:coarse)');
 const W=2000,H=1200,quiet=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let scale=1,camX=0,camY=0,land,props=[];
 const mapBase=document.createElement('canvas');
 mapBase.width=320;mapBase.height=204;
 function fit(){
   // Bound the world buffer on high-DPI screens. HUD and input stay in CSS pixels.
-  const d=Math.min(2,devicePixelRatio,Math.sqrt(1920*1080/(innerWidth*innerHeight)));
+  const mobile=touchScreen.matches;
+  const budget=mobile?1280*720:1920*1080;
+  const d=Math.min(mobile?1.5:2,devicePixelRatio,Math.sqrt(budget/(innerWidth*innerHeight)));
   canvas.width=Math.round(innerWidth*d);canvas.height=Math.round(innerHeight*d);
   scale=Math.max(innerWidth/1650,innerHeight/1020,Math.min(innerWidth/1030,innerHeight/610),.86);
 }
@@ -37,7 +40,7 @@ function palm(g,seed){
   g.restore();
 }
 function buildLand(){
-  const density=Math.min(2,Math.ceil(scale*canvas.width/innerWidth));
+  const density=touchScreen.matches?1:Math.min(2,Math.ceil(scale*canvas.width/innerWidth));
   land??=document.createElement('canvas');land.width=W*density;land.height=H*density;
   const g=land.getContext('2d',{alpha:false});g.scale(density,density);
   let seed=513+realm;
@@ -114,7 +117,7 @@ function buildLand(){
 // Cache only static art, keeping depth ordering and player occlusion dynamic.
 function scenery(p){
   const tile=document.createElement('canvas');
-  const density=Math.min(2,Math.ceil(scale*p.size*canvas.width/innerWidth));
+  const density=touchScreen.matches?1:Math.min(2,Math.ceil(scale*p.size*canvas.width/innerWidth));
   tile.width=144*density;tile.height=180*density;
   const g=tile.getContext('2d');
   g.scale(density,density);g.translate(72,140);
@@ -153,7 +156,7 @@ function draw(t){
   c.setTransform(canvas.width/innerWidth,0,0,canvas.height/innerHeight,0,0);
   c.translate(-camX*scale,-camY*scale);c.scale(scale,scale);c.drawImage(land,0,0,W,H);
   if(realm===2){c.save();c.translate((t*74+520)%2320-150,294+Math.sin(t*.6)*27);spaceArt(c,'ship',t,false,1,0);c.restore()}
-  if(realm===0)for(let i=0;i<28;i++){
+  if(realm===0&&camX<571)for(let i=0;i<28;i++){
     const x=222+(i*137+t*17)%340;line(c,[[x,405+Math.sin(i*53)*21],[x+9,405+Math.sin(i*53)*21]],'#ccffeb94',1.6);
   }
   if(right>1679)gate(1775,600,t,'#8bf6ff');
@@ -164,17 +167,19 @@ function draw(t){
   if(realm!==2){
     for(let j=0;j<9;j++){
       const x=(t*19+j*287)%W;
+      if(x+28<camX||x-300>right)continue;
       const beam=c.createLinearGradient(x,camY,x-200,camY+540);beam.addColorStop(0,'#fff5b026');beam.addColorStop(1,'#fffac000');
       c.fillStyle=beam;c.beginPath();c.moveTo(x,camY);c.lineTo(x+28,camY);c.lineTo(x-185,camY+540);c.lineTo(x-300,camY+540);c.fill();
     }
   }
-  for(let j=0;j<190;j++){
+  const motes=touchScreen.matches?80:190;
+  for(let j=0;j<motes;j++){
     const x=(j*349+Math.sin(j+t)*14)%W,y=(j*107+Math.cos(j+t*.7)*14)%H;
     if(x<camX-2||x>right+2||y<camY-2||y>bottom+2)continue;
     c.globalAlpha=.45+.4*Math.cos(t*2+j);oval(c,x,y,1.7,1.7,realm===2?'#69f5ff':'#fff39d');
   }
   c.globalAlpha=1;
-  for(const n of npcs)label(n.x,n.y-87+3*Math.sin(t*3),n.name+(n===goal()?'  !':''),n===goal()?'#ffdf75':'#ebffe9');
-  label(1775,502,'Time gate');
+  for(const n of npcs)if(n.x>camX-60&&n.x<right+60)label(n.x,n.y-87+3*Math.sin(t*3),n.name+(n===goal()?'  !':''),n===goal()?'#ffdf75':'#ebffe9');
+  if(right>1715)label(1775,502,'Time gate');
   effects(t);radar();
 }
