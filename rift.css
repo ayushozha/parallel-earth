@@ -41,6 +41,8 @@ p{line-height:1.55;font-size:17px;color:#cfdfef}section button{width:100%;margin
 #close{float:right;font-size:22px;padding:3px 12px}
 #skip{bottom:4%;right:3vw}.film header,.film footer,.film .quest,.film #radar,.film #alert,.film #stick,.film #near{display:none}
 @media(max-width:780px),(pointer:coarse){
+  button,a,.vitals,.quest,#radar,#near:not(:empty),#alert{backdrop-filter:none}
+  #stick,footer button{-webkit-touch-callout:none;-webkit-user-select:none;touch-action:none}
   header{top:9px;align-items:start}.vitals{padding:8px}.vitals b{font-size:15px;margin-right:4px}.seal,.move{display:none}
   .bar{width:122px}.tools{gap:4px}.tools a,.tools button{padding:8px;font-size:13px;width:auto}
   #realms{top:58px;left:0;transform:none;min-width:0;padding:6px 10px}
@@ -50,9 +52,18 @@ p{line-height:1.55;font-size:17px;color:#cfdfef}section button{width:100%;margin
   #stick{left:18px;bottom:30px;display:grid;place-items:center;border-radius:50%;width:96px;height:96px;background:#06182b80;border:2px solid #fffc}
   #stick i{width:41px;height:41px;border-radius:50%;background:#fff9}
   footer{right:13px;left:auto;transform:none;display:grid;grid-template-columns:1fr 1fr;gap:5px;bottom:19px}
-  footer button{font-size:11px;padding:6px;gap:4px;min-width:74px}footer i{font-size:21px}footer kbd{display:none}
+  footer button{font-size:11px;padding:6px;gap:4px;min-width:74px;min-height:48px;transition:none;grid-template-columns:auto auto}footer i{font-size:21px;grid-row:auto}footer kbd{display:none}
   #near{bottom:145px;font-size:13px}#alert{bottom:190px;width:max-content;max-width:90%}
   #intro{top:29%}#skip{bottom:10px}
 }
 @media(max-height:515px){.quest{top:102px}#intro{top:15%}footer{bottom:8px}#near{bottom:58px}}
+@media(max-height:515px) and (orientation:landscape){
+  #alert{top:12px;bottom:auto;padding:6px 10px;font-size:12px;max-width:40vw}
+  #intro{top:12%;font-size:22px}
+  .quest{top:98px;max-width:26vw}.quest small,.quest span{display:none}
+}
+@media(pointer:coarse){
+  #stick{left:max(18px,env(safe-area-inset-left));bottom:max(30px,env(safe-area-inset-bottom))}
+  footer{right:max(13px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}
+}
 dialog.vision{width:min(1060px,96vw)}.vision canvas{display:block;width:100%;border-radius:10px}

@@ -21,8 +21,8 @@ function enter(i,opening=true){
   npcs=[{...actor(609,590,'sage'),name:'Mira'},{...actor(1200,650,'guard'),name:'Ivo'}];
   enemies=[actor(878,581,'enemy',58),actor(1010,676,'enemy',58),actor(1450,590,'boss',184)].slice(kills);
   for(const e of enemies)e.face=-1;
-  particles=[];keys.clear();target=null;held=false;stick=[0,0];respawn=0;
-  buildLand();camera(1);hud();save();if(opening)playFilm();
+  particles=[];resetControls();target=null;respawn=0;
+  buildLand();nextRadar=0;camera(1);hud();save();if(opening)playFilm();
 }
 function camera(f){
   camX+=(clamp(hero.x-innerWidth/scale*.43,0,W-innerWidth/scale)-camX)*f;
@@ -68,7 +68,7 @@ function skip(){
 }
 $('skip').onclick=skip;
 function panel(name,caption){
-  held=false;keys.clear();target=null;stick=[0,0];
+  resetControls();target=null;pending=null;
   const root=$('panel');root.replaceChildren();
   const a=document.createElement('small'),b=document.createElement('h2');
   a.textContent=caption;b.textContent=name;root.append(a,b);
@@ -136,7 +136,7 @@ function engage(foe,magic=false){
   if(!foe)return;
   if(foe.kind==='boss'&&kills<2){alertText('Defeat both '+foes[realm]+' first');return}
   if(stage===0||stage===2){stage++;hud();save()}
-  if(dist(hero,foe)>(magic?235:118)){
+  if(dist(hero,foe)>(magic?260:130)){
     pending={foe,magic};target=foe;
   }else{pending=null;target=null;strike(magic)}
 }
@@ -167,32 +167,47 @@ function strike(magic=false){
   }
 }
 function dash(){
-  if(hero.roll>0||respawn>0)return;
-  hero.dash=.2;hero.roll=1.5;hero.vx=hero.dx||(!hero.dy?hero.face:0);hero.vy=hero.dy||0;
+  if(hero.roll>0||respawn>0||dialog.open||cut!==null)return;
+  readDirection();
+  hero.dash=.2;hero.roll=1.5;hero.vx=hero.dx||(!hero.dy?hero.face:0);hero.vy=hero.dy;
   tone(270,.18);burst(hero,'#a2fff9');
 }
+function readDirection(){
+  const dx=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'))+stick[0];
+  const dy=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp'))+stick[1];
+  const norm=Math.max(1,Math.hypot(dx,dy));
+  hero.dx=dx/norm;hero.dy=dy/norm;
+}
+const timers=['hit','attack','cool','magic','boost','roll','dash'];
 function tick(dt){
   clock+=dt;
   if(respawn>0){respawn-=dt;if(respawn<=0){hero.hp=100;hero.x=stage===3?1180:530;hero.y=650;hud()}return}
-  for(const a of [hero,...enemies])for(const k of ['hit','attack','cool','magic','boost','roll','dash'])if(a[k]>0)a[k]-=dt;
-  let dx=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'))+stick[0];
-  let dy=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp'))+stick[1];
-  if(dx||dy){target=null;pending=null}
+  for(const a of [hero,...enemies])for(const k of timers)if(a[k]>0)a[k]-=dt;
+  readDirection();
+  const manual=hero.dx||hero.dy;
   if(pending&&(!enemies.includes(pending.foe)||pending.foe!==target))pending=null;
-  if(pending&&dist(hero,target)<(pending.magic?224:103)){
-    const magic=pending.magic;pending=null;target=null;strike(magic)
+  if(pending){
+    const {foe,magic}=pending;
+    if(dist(hero,foe)<=(magic?260:130)){
+      pending=null;target=null;strike(magic);
+    }else if(manual&&(foe.x-hero.x)*hero.dx+(foe.y-hero.y)*hero.dy<=0){
+      pending=null;target=null;
+    }
   }
-  if(target){
+  if(manual&&!pending)target=null;
+  if(target&&!manual){
     if(dist(hero,target)<(target===goal()?78:6)){
       const arrived=target;target=null;
       if(arrived===goal()&&![1,3].includes(stage)){interact();return}
-    }else{dx=target.x-hero.x;dy=target.y-hero.y}
+    }else{
+      const d=dist(hero,target);
+      hero.dx=(target.x-hero.x)/d;hero.dy=(target.y-hero.y)/d;
+    }
   }
-  const norm=Math.hypot(dx,dy)||1;hero.dx=dx/norm;hero.dy=dy/norm;
-  hero.walk=!!(dx||dy);if(dx)hero.face=Math.sign(dx);
+  hero.walk=!!(hero.dx||hero.dy);if(hero.dx)hero.face=Math.sign(hero.dx);
   hero.x=clamp(hero.x+dt*(hero.dash>0?hero.vx*770:hero.dx*310),65,W-65);
   hero.y=clamp(hero.y+dt*(hero.dash>0?hero.vy*770:hero.dy*265),415,885);
-  if((held||keys.has('Space'))&&hero.cool<=0&&!pending)attackNearest();
+  if((held!==false||keys.has('Space'))&&hero.cool<=0&&!pending)attackNearest();
   for(const e of enemies){
     const boss=e.kind==='boss',aggro=stage===(boss?3:1),range=boss?106:63;
     const d=dist(hero,e);e.walk=false;
@@ -217,7 +232,9 @@ function tick(dt){
   if(saves.some(s=>s?.choice===0)&&hero.hp<100){hero.hp=Math.min(100,hero.hp+3*dt);$('health').style.width=hero.hp+'%'}
   for(const p of particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt}
   particles=particles.filter(p=>p.life>0);
-  camera(Math.min(1,dt*7));
+  camera(1-Math.exp(-12*dt));
+}
+function updateControls(){
   const near=$('near'),g=goal();
   const hint=dist(hero,g)<125&&![1,3].includes(stage)?'E  ·  '+(g.name?'Talk to '+g.name:'Enter gate'):'';
   if(near.textContent!==hint)near.textContent=hint;
@@ -252,7 +269,10 @@ function effects(){
     line(c,[[62,-8],[73,0],[62,8]],'#563e27',7);line(c,[[62,-8],[73,0],[62,8]],'#ffe38c',4);c.restore();
   }
 }
+let nextRadar=0;
 function radar(){
+  if(clock<nextRadar)return;
+  nextRadar=clock+1/30;
   const g=$('radar').getContext('2d');g.drawImage(mapBase,0,0);
   g.save();g.scale(.16,.17);
   for(const a of [...enemies,...npcs,gatePos,hero]){
@@ -269,10 +289,22 @@ window.onkeydown=e=>{
   if(e.code==='Escape')realms();
 };
 window.onkeyup=e=>keys.delete(e.code);
-window.onblur=()=>{keys.clear();held=false;stick=[0,0]};
-$('slash').onpointerdown=e=>{e.currentTarget.setPointerCapture(e.pointerId);held=true;attackNearest()};
-$('slash').onlostpointercapture=()=>held=false;
-$('dash').onclick=dash;$('pulse').onclick=()=>attackNearest(true);$('talk').onclick=interact;
+// Secondary touches don't reliably synthesize clicks while the stick is held.
+function action(id,fire){
+  const button=$(id);
+  button.onpointerdown=e=>{
+    if(e.button!==0)return;
+    if(id==='slash'){
+      if(held!==false)return;
+      button.setPointerCapture(e.pointerId);held=e.pointerId;
+    }
+    fire();
+  };
+  button.onclick=e=>{if(e.detail===0)fire()};
+}
+action('slash',()=>attackNearest());action('dash',dash);action('pulse',()=>attackNearest(true));
+$('slash').onlostpointercapture=e=>{if(held===e.pointerId)held=false};
+$('talk').onclick=interact;
 canvas.onpointerdown=e=>{
   if(cut!==null){skip();return}
   const p={x:e.clientX/scale+camX,y:e.clientY/scale+camY};
@@ -282,22 +314,43 @@ canvas.onpointerdown=e=>{
   if(foe){pending=null;engage(foe)}
 };
 const pad=$('stick');
+let padX,padY;
 function steer(e){
   if(pointer!==e.pointerId)return;
-  const r=pad.getBoundingClientRect(),x=e.clientX-r.x-r.width/2,y=e.clientY-r.y-r.height/2,l=Math.max(32,Math.hypot(x,y));
-  stick=[x/l,y/l];pad.firstChild.style.transform='translate('+x/l*30+'px,'+y/l*30+'px)';
+  const x=e.clientX-padX,y=e.clientY-padY,d=Math.hypot(x,y);
+  const gain=d<=5?0:Math.min(1,(d-5)/22)/d;
+  stick[0]=x*gain;stick[1]=y*gain;
+  pad.firstChild.style.transform='translate('+stick[0]*30+'px,'+stick[1]*30+'px)';
 }
-pad.onpointerdown=e=>{pointer=e.pointerId;pad.setPointerCapture(pointer);steer(e)};pad.onpointermove=steer;
-pad.onlostpointercapture=()=>{pointer=null;stick=[0,0];pad.firstChild.style.transform='none'};
+pad.onpointerdown=e=>{
+  if(pointer!==null)return;
+  const r=pad.getBoundingClientRect();
+  padX=r.left+r.width/2;padY=r.top+r.height/2;
+  pointer=e.pointerId;pad.setPointerCapture(pointer);steer(e);
+};
+pad.onpointermove=steer;
+function releaseStick(){pointer=null;stick=[0,0];pad.firstChild.style.transform='none'}
+pad.onlostpointercapture=e=>{if(pointer===e.pointerId)releaseStick()};
+function resetControls(){keys.clear();held=false;releaseStick()}
+window.onblur=resetControls;
+window.addEventListener('resize',resetControls);
 window.addEventListener('pagehide',save);
-let last=performance.now();
+const step=1/120;
+// Center the time remainder so timestamp rounding doesn't alternate missed and double steps.
+let last=performance.now(),bank=step/2;
 function loop(ms){
-  const dt=Math.min(.05,(ms-last)/1000);last=ms;
+  const dt=Math.max(0,Math.min(.05,(ms-last)/1000));last=ms;
   if(cut!==null){
     const t=(ms-cut)/1000;
     if(t>=15)skip();
     else{c.setTransform(1,0,0,1,0,0);movie(c,canvas.width,canvas.height,Math.max(0,t),realm)}
-  }else if(!dialog.open){tick(dt);draw(clock)}
+  }else if(!dialog.open){
+    // Simulate at 120 Hz, render once per display refresh, limit catch-up to six steps.
+    bank+=dt;
+    while(bank>=step&&!dialog.open){bank-=step;tick(step)}
+    if(dialog.open)bank=step/2;
+    updateControls();draw(clock);
+  }
   requestAnimationFrame(loop);
 }
 enter(realm,!saves[realm]&&!quiet);requestAnimationFrame(loop);
