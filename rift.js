@@ -299,3 +299,4 @@ function loop(ms){
   requestAnimationFrame(loop);
 }
 enter(realm,!saves[realm]&&!quiet);requestAnimationFrame(loop);
+$('vision').onclick=showVision;

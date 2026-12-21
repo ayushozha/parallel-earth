@@ -16,4 +16,4 @@ Serve the repository with any static HTTP server. For example, run `python -m ht
 
 Built for the Fireworks Ultra-fast Buildathon using Codex and build-time requests to Fireworks Nexus Auto. Ultra-fast supplied JavaScript drafts for animated characters, terrain, globe projection, route interpolation and story scripts. The game runs entirely in the browser. The Nexus credential and private proof are excluded.
 
-Gameplay and cinematics use 2D canvas. The atlas uses WebGL 2 and [NASA Blue Marble imagery](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography/). Progress is local to this browser. The game and branching stories are fiction. The three quests share the same combat mechanics.
+Gameplay and cinematics use 2D canvas. The 3D button opens a separate real-time ray-marched knight scene. That preview and the atlas use WebGL 2. The globe uses [NASA Blue Marble imagery](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography/). Progress is local to this browser. The game and branching stories are fiction. The three quests share the same combat mechanics.

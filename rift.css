@@ -55,3 +55,4 @@ p{line-height:1.55;font-size:17px;color:#cfdfef}section button{width:100%;margin
   #intro{top:29%}#skip{bottom:10px}
 }
 @media(max-height:515px){.quest{top:102px}#intro{top:15%}footer{bottom:8px}#near{bottom:58px}}
+dialog.vision{width:min(1060px,96vw)}.vision canvas{display:block;width:100%;border-radius:10px}
